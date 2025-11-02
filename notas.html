@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Notas – Mi Día Unificado Plus</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h2>🗒️ Notas rápidas</h2>
+  </header>
+
+  <main>
+    <section>
+      <input type="text" id="etiqueta" placeholder="Etiqueta (opcional)" />
+      <textarea id="contenido" rows="5" placeholder="Escribe tu nota aquí..."></textarea>
+      <button onclick="guardarNota()">Guardar nota</button>
+    </section>
+
+    <section>
+      <input type="text" id="busqueda" placeholder="Buscar por etiqueta..." oninput="filtrarNotas()" />
+      <ul id="lista-notas"></ul>
+    </section>
+  </main>
+
+  <script>
+    let notas = JSON.parse(localStorage.getItem("notas")) || [];
+
+    function guardarNota() {
+      const etiqueta = document.getElementById("etiqueta").value.trim();
+      const contenido = document.getElementById("contenido").value.trim();
+      if (contenido) {
+        notas.push({ etiqueta, contenido });
+        localStorage.setItem("notas", JSON.stringify(notas));
+        document.getElementById("etiqueta").value = "";
+        document.getElementById("contenido").value = "";
+        mostrarNotas();
+      }
+    }
+
+    function mostrarNotas() {
+      const lista = document.getElementById("lista-notas");
+      lista.innerHTML = "";
+      notas.forEach((nota, index) => {
+        const li = document.createElement("li");
+        li.textContent = nota.etiqueta ? `[${nota.etiqueta}] ${nota.contenido}` : nota.contenido;
+        lista.appendChild(li);
+      });
+    }
+
+    function filtrarNotas() {
+      const filtro = document.getElementById("busqueda").value.toLowerCase();
+      const lista = document.getElementById("lista-notas");
+      lista.innerHTML = "";
+      notas
+        .filter(n => n.etiqueta.toLowerCase().includes(filtro))
+        .forEach(nota => {
+          const li = document.createElement("li");
+          li.textContent = nota.etiqueta ? `[${nota.etiqueta}] ${nota.contenido}` : nota.contenido;
+          lista.appendChild(li);
+        });
+    }
+
+    mostrarNotas();
+  </script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Mi Día Unificado Plus</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>¡Buenos días, Tony!</h1>
+  </header>
+
+  <main class="grid">
+    <a href="agenda.html" class="card verde">📅 Agenda</a>
+    <a href="notas.html" class="card rosa">🗒️ Notas</a>
+    <a href="lista.html" class="card naranja">🛒 Lista</a>
+    <a href="finanzas.html" class="card morado">💰 Finanzas</a>
+  </main>
+
+  <nav class="bottom-nav">
+    <button>🏠</button>
+    <button>📜</button>
+    <button>⚙️</button>
+    <button>👤</button>
+  </nav>
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('service-worker.js')
+      .then(() => console.log('Service Worker registrado'))
+      .catch(error => console.error('Error al registrar SW:', error));
+  }
+</script>
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('service-worker.js')
+      .then(() => console.log('Service Worker registrado'))
+      .catch(error => console.error('Error al registrar SW:', error));
+  }
+</script>
+</body>
+</html>

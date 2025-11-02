@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Agenda – Mi Día Unificado Plus</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h2>📅 Agenda</h2>
+  </header>
+
+  <main>
+    <section>
+      <label for="fecha">Selecciona fecha:</label>
+      <input type="date" id="fecha" />
+    </section>
+
+    <section>
+      <h3>Tareas del día</h3>
+      <input type="text" id="tarea" placeholder="Nueva tarea..." />
+      <button onclick="agregarTarea()">Agregar</button>
+      <ul id="lista-tareas"></ul>
+    </section>
+  </main>
+
+  <script>
+    const lista = document.getElementById("lista-tareas");
+
+    function agregarTarea() {
+      const texto = document.getElementById("tarea").value;
+      if (texto) {
+        const fecha = document.getElementById("fecha").value || "sin fecha";
+        const item = document.createElement("li");
+        item.textContent = `${fecha}: ${texto}`;
+        lista.appendChild(item);
+        guardarTarea(fecha, texto);
+        document.getElementById("tarea").value = "";
+      }
+    }
+
+    function guardarTarea(fecha, texto) {
+      const tareas = JSON.parse(localStorage.getItem("tareas")) || [];
+      tareas.push({ fecha, texto });
+      localStorage.setItem("tareas", JSON.stringify(tareas));
+    }
+
+    function cargarTareas() {
+      const tareas = JSON.parse(localStorage.getItem("tareas")) || [];
+      tareas.forEach(({ fecha, texto }) => {
+        const item = document.createElement("li");
+        item.textContent = `${fecha}: ${texto}`;
+        lista.appendChild(item);
+      });
+    }
+
+    cargarTareas();
+  </script>
+</body>
+</html>

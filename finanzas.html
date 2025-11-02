@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Finanzas – Mi Día Unificado Plus</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <header>
+    <h2>💰 Finanzas personales</h2>
+  </header>
+
+  <main>
+    <section>
+      <input type="text" id="concepto" placeholder="Concepto..." />
+      <input type="number" id="cantidad" placeholder="Cantidad (€)" />
+      <select id="tipo">
+        <option value="ingreso">Ingreso</option>
+        <option value="gasto">Gasto</option>
+      </select>
+      <select id="categoria">
+        <option value="comida">Comida</option>
+        <option value="ocio">Ocio</option>
+        <option value="hogar">Hogar</option>
+        <option value="otros">Otros</option>
+      </select>
+      <button onclick="registrar()">Registrar</button>
+    </section>
+
+    <section>
+      <h3>Historial</h3>
+      <ul id="historial"></ul>
+    </section>
+
+    <section>
+      <h3>Resumen por categoría</h3>
+      <canvas id="grafica" width="400" height="200"></canvas>
+    </section>
+  </main>
+
+  <script>
+    let movimientos = JSON.parse(localStorage.getItem("finanzas")) || [];
+
+    function registrar() {
+      const concepto = document.getElementById("concepto").value;
+      const cantidad = parseFloat(document.getElementById("cantidad").value);
+      const tipo = document.getElementById("tipo").value;
+      const categoria = document.getElementById("categoria").value;
+
+      if (concepto && cantidad) {
+        movimientos.push({ concepto, cantidad, tipo, categoria });
+        localStorage.setItem("finanzas", JSON.stringify(movimientos));
+        document.getElementById("concepto").value = "";
+        document.getElementById("cantidad").value = "";
+        actualizar();
+      }
+    }
+
+    function actualizar() {
+      const historial = document.getElementById("historial");
+      historial.innerHTML = "";
+      movimientos.forEach(m => {
+        const li = document.createElement("li");
+        li.textContent = `${m.tipo === "ingreso" ? "+" : "-"} ${m.cantidad}€ – ${m.concepto} (${m.categoria})`;
+        historial.appendChild(li);
+      });
+
+      const categorias = ["comida", "ocio", "hogar", "otros"];
+      const gastosPorCategoria = categorias.map(cat =>
+        movimientos
+          .filter(m => m.tipo === "gasto" && m.categoria === cat)
+          .reduce((sum, m) => sum + m.cantidad, 0)
+      );
+
+      const ctx = document.getElementById("grafica").getContext("2d");
+      new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: categorias,
+          datasets: [{
+            label: "Gastos por categoría (€)",
+            data: gastosPorCategoria,
+            backgroundColor: ["#27ae60", "#e91e63", "#f39c12", "#8e44ad"]
+          }]
+        }
+      });
+    }
+
+    actualizar();
+  </script>
+</body>
+</html>

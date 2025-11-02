@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Lista de la compra – Mi Día Unificado Plus</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h2>🛒 Lista de la compra</h2>
+  </header>
+
+  <main>
+    <section>
+      <input type="text" id="producto" placeholder="Añadir producto..." />
+      <button onclick="agregarProducto()">Agregar</button>
+      <ul id="lista"></ul>
+    </section>
+
+    <section>
+      <h3>📊 Comparador de precios</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Producto</th>
+            <th>Consum</th>
+            <th>Mercadona</th>
+            <th>Aldi</th>
+            <th>Lidl</th>
+            <th>Más barato</th>
+          </tr>
+        </thead>
+        <tbody id="tabla-precios"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    let productos = JSON.parse(localStorage.getItem("listaCompra")) || [];
+
+    function guardarLista() {
+      localStorage.setItem("listaCompra", JSON.stringify(productos));
+    }
+
+    function agregarProducto() {
+      const input = document.getElementById("producto");
+      const nombre = input.value.trim();
+      if (nombre) {
+        productos.push(nombre);
+        input.value = "";
+        guardarLista();
+        actualizarLista();
+        actualizarTabla();
+      }
+    }
+
+    function actualizarLista() {
+      const ul = document.getElementById("lista");
+      ul.innerHTML = "";
+      productos.forEach((p, i) => {
+        const li = document.createElement("li");
+        li.textContent = p;
+        const btn = document.createElement("button");
+        btn.textContent = "❌";
+        btn.onclick = () => eliminarProducto(i);
+        li.appendChild(btn);
+        ul.appendChild(li);
+      });
+    }
+
+    function eliminarProducto(index) {
+      productos.splice(index, 1);
+      guardarLista();
+      actualizarLista();
+      actualizarTabla();
+    }
+
+    function actualizarTabla() {
+      const tbody = document.getElementById("tabla-precios");
+      tbody.innerHTML = "";
+      productos.forEach(p => {
+        const precios = {
+          consum: parseFloat((Math.random() * 3 + 1).toFixed(2)),
+          mercadona: parseFloat((Math.random() * 3 + 1).toFixed(2)),
+          aldi: parseFloat((Math.random() * 3 + 1).toFixed(2)),
+          lidl: parseFloat((Math.random() * 3 + 1).toFixed(2))
+        };
+
+        const minPrecio = Math.min(...Object.values(precios));
+        const supermercadoBarato = Object.keys(precios).find(key => precios[key] === minPrecio);
+
+        const fila = document.createElement("tr");
+        fila.innerHTML = `
+          <td>${p}</td>
+          <td>${precios.consum} €</td>
+          <td>${precios.mercadona} €</td>
+          <td>${precios.aldi} €</td>
+          <td>${precios.lidl} €</td>
+          <td>${supermercadoBarato.charAt(0).toUpperCase() + supermercadoBarato.slice(1)}</td>
+        `;
+        tbody.appendChild(fila);
+      });
+    }
+
+    // Inicializar al cargar
+    actualizarLista();
+    actualizarTabla();
+  </script>
+</body>
+</html>
